@@ -27,6 +27,7 @@ func NewOrderHandler(svc service.OrderService) *OrderHandler {
 func (h *OrderHandler) RegisterRoutes(r chi.Router) {
 	r.Route("/api/v1/rides", func(r chi.Router) {
 		r.Post("/", h.CreateOrder)                              // POST /api/v1/rides
+		r.Get("/summary", h.GetSummary)                         // GET  /api/v1/rides/summary
 		r.Get("/{orderID}", h.GetOrder)                         // GET  /api/v1/rides/{orderID}
 		r.Put("/{orderID}/assign", h.AssignDriver)              // PUT  /api/v1/rides/{orderID}/assign
 		r.Put("/{orderID}/picking-up", h.PickingUp)             // PUT  /api/v1/rides/{orderID}/picking-up
@@ -246,6 +247,17 @@ func (h *OrderHandler) GetUserOrders(w http.ResponseWriter, r *http.Request) {
 	}
 
 	utils.PaginatedSuccessResponse(w, orders, page, limit, total)
+}
+
+// GetSummary handles GET /api/v1/rides/summary
+// Retrieves aggregated statistics of ride orders.
+func (h *OrderHandler) GetSummary(w http.ResponseWriter, r *http.Request) {
+	summary, err := h.service.GetSummary(r.Context())
+	if err != nil {
+		utils.ErrorResponse(w, http.StatusInternalServerError, "failed to get summary: "+err.Error())
+		return
+	}
+	utils.SuccessResponse(w, http.StatusOK, summary)
 }
 
 // HealthCheck handles GET /health

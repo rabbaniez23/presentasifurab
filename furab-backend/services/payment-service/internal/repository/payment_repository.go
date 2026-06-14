@@ -24,6 +24,7 @@ type PaymentRepository interface {
 	GetPaymentByIdempotencyKey(ctx context.Context, key string) (*model.Payment, error)
 	UpdatePaymentStatus(ctx context.Context, paymentID string, status model.PaymentStatus) error
 	CreatePaymentLog(ctx context.Context, paymentID string, status model.PaymentStatus) error
+	GetPaymentSummary(ctx context.Context) (*model.PaymentSummary, error)
 }
 
 // postgresPaymentRepository implements PaymentRepository using PostgreSQL.
@@ -166,4 +167,27 @@ func (r *postgresPaymentRepository) CreatePaymentLog(ctx context.Context, paymen
 		return fmt.Errorf("failed to create payment log: %w", err)
 	}
 	return nil
+}
+
+// GetPaymentSummary calculates aggregated statistics for payments.
+func (r *postgresPaymentRepository) GetPaymentSummary(ctx context.Context) (*model.PaymentSummary, error) {
+	query := `
+		SELECT 
+			COUNT(*),
+			COALESCE(SUM(CASE WHEN payment_status = 'captured' THEN 1 ELSE 0 END), 0),
+			COALESCE(SUM(CASE WHEN payment_status = 'cancelled' THEN 1 ELSE 0 END), 0),
+			COALESCE(SUM(CASE WHEN payment_status = 'captured' THEN final_amount ELSE 0.0 END), 0.0)
+		FROM payments
+	`
+	summary := &model.PaymentSummary{}
+	err := r.db.QueryRowContext(ctx, query).Scan(
+		&summary.TotalPayments,
+		&summary.Captured,
+		&summary.Cancelled,
+		&summary.TotalRevenue,
+	)
+	if err != nil {
+		return nil, fmt.Errorf("failed to get payment summary: %w", err)
+	}
+	return summary, nil
 }

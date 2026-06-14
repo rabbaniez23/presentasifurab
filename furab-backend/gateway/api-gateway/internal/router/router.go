@@ -6,12 +6,14 @@ import (
 	"net/http/httputil"
 	"net/url"
 	"os"
+	"sync"
 	"time"
 
 	"furab-backend/shared/utils"
 
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
+	"go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
 )
 
 // Service registry maps service names to their base URLs.
@@ -58,6 +60,70 @@ func NewRouter() *chi.Mux {
 		})
 	})
 
+	// Version endpoint
+	r.Get("/version", func(w http.ResponseWriter, r *http.Request) {
+		utils.SuccessResponse(w, http.StatusOK, map[string]string{
+			"service":     "api-gateway",
+			"version":     "1.0.0",
+			"environment": "demo",
+		})
+	})
+
+	// Aggregated health check
+	r.Get("/health/all", func(w http.ResponseWriter, req *http.Request) {
+		type serviceStatus struct {
+			name   string
+			status string
+		}
+
+		statusChan := make(chan serviceStatus, len(serviceRegistry))
+		var wg sync.WaitGroup
+
+		client := &http.Client{
+			Timeout: 3 * time.Second,
+		}
+
+		for name, baseURL := range serviceRegistry {
+			wg.Add(1)
+			go func(name, baseURL string) {
+				defer wg.Done()
+
+				req, err := http.NewRequestWithContext(req.Context(), "GET", baseURL+"/health", nil)
+				if err != nil {
+					statusChan <- serviceStatus{name: name, status: "DOWN"}
+					return
+				}
+
+				resp, err := client.Do(req)
+				if err != nil {
+					if netErr, ok := err.(interface{ Timeout() bool }); ok && netErr.Timeout() {
+						statusChan <- serviceStatus{name: name, status: "TIMEOUT"}
+					} else {
+						statusChan <- serviceStatus{name: name, status: "DOWN"}
+					}
+					return
+				}
+				defer resp.Body.Close()
+
+				if resp.StatusCode == http.StatusOK {
+					statusChan <- serviceStatus{name: name, status: "UP"}
+				} else {
+					statusChan <- serviceStatus{name: name, status: "DOWN"}
+				}
+			}(name, baseURL)
+		}
+
+		wg.Wait()
+		close(statusChan)
+
+		results := make(map[string]string)
+		for res := range statusChan {
+			results[res.name] = res.status
+		}
+
+		utils.SuccessResponse(w, http.StatusOK, results)
+	})
+
 	// Route to microservices
 	r.Route("/api/v1", func(r chi.Router) {
 		r.Handle("/auth/*", proxyTo("auth"))
@@ -65,19 +131,19 @@ func NewRouter() *chi.Mux {
 		r.Handle("/users/*", proxyTo("user"))
 		r.Handle("/drivers/*", proxyTo("driver"))
 		r.Handle("/rides/*", proxyTo("ride-order"))
-		r.Handle("/foods/*", proxyTo("food-order"))
-		r.Handle("/cart/*", proxyTo("cart"))
-		r.Handle("/matching/*", proxyTo("matching"))
+		r.Handle("/foodorders/*", proxyTo("food-order"))
+		r.Handle("/carts/*", proxyTo("cart"))
+		r.Handle("/matchs/*", proxyTo("matching"))
 		r.Handle("/payments/*", proxyTo("payment"))
-		r.Handle("/wallet/*", proxyTo("wallet"))
+		r.Handle("/wallets/*", proxyTo("wallet"))
 		r.Handle("/settlements/*", proxyTo("settlement"))
-		r.Handle("/pricing/*", proxyTo("pricing"))
+		r.Handle("/prices/*", proxyTo("pricing"))
 		r.Handle("/promos/*", proxyTo("promo"))
 		r.Handle("/locations/*", proxyTo("location"))
-		r.Handle("/chat/*", proxyTo("chat"))
+		r.Handle("/chats/*", proxyTo("chat"))
 		r.Handle("/notifications/*", proxyTo("notification"))
 		r.Handle("/emails/*", proxyTo("email"))
-		r.Handle("/emergency/*", proxyTo("emergency"))
+		r.Handle("/emergencys/*", proxyTo("emergency"))
 		r.Handle("/merchants/*", proxyTo("merchant"))
 		r.Handle("/menus/*", proxyTo("menu"))
 		r.Handle("/ratings/*", proxyTo("rating"))
@@ -105,6 +171,7 @@ func proxyTo(serviceName string) http.Handler {
 	}
 
 	proxy := httputil.NewSingleHostReverseProxy(target)
+	proxy.Transport = otelhttp.NewTransport(http.DefaultTransport)
 	return proxy
 }
 

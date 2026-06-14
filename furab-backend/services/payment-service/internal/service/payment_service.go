@@ -44,6 +44,7 @@ type PaymentService interface {
 	CancelPayment(ctx context.Context, paymentID string) (*model.Payment, error)
 	RefundPayment(ctx context.Context, paymentID string) (*model.Payment, error)
 	GetPayment(ctx context.Context, paymentID string) (*model.Payment, error)
+	GetPaymentSummary(ctx context.Context) (*model.PaymentSummary, error)
 }
 
 // paymentServiceImpl is the concrete implementation of PaymentService.
@@ -233,4 +234,8 @@ func (s *paymentServiceImpl) GetPayment(ctx context.Context, paymentID string) (
 		return nil, ErrPaymentNotFound
 	}
 	return p, nil
+}
+
+func (s *paymentServiceImpl) GetPaymentSummary(ctx context.Context) (*model.PaymentSummary, error) {
+	return s.repo.GetPaymentSummary(ctx)
 }

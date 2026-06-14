@@ -60,6 +60,9 @@ type OrderService interface {
 
 	// GetUserOrders retrieves all ride orders for a specific user with pagination.
 	GetUserOrders(ctx context.Context, userID string, limit, offset int) ([]*model.RideOrder, int, error)
+
+	// GetSummary retrieves the aggregated statistics of ride orders.
+	GetSummary(ctx context.Context) (*model.RideSummary, error)
 }
 
 // orderServiceImpl is the concrete implementation of OrderService.
@@ -519,4 +522,9 @@ func estimateDuration(distanceKm float64) int {
 	avgSpeedKmH := 30.0
 	minutes := (distanceKm / avgSpeedKmH) * 60
 	return int(math.Ceil(minutes))
+}
+
+// GetSummary retrieves the aggregated statistics of ride orders.
+func (s *orderServiceImpl) GetSummary(ctx context.Context) (*model.RideSummary, error) {
+	return s.repo.GetSummary(ctx)
 }

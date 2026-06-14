@@ -55,13 +55,12 @@ export default function GoPayTopUpScreen() {
       balance: newBalance
     });
 
-    Alert.alert(
-      'Pembayaran Sukses',
-      `Saldo sebesar Rp ${amount.toLocaleString('id-ID')} telah ditambahkan ke GoPay Anda.`,
-      [
-        { text: 'Selesai', onPress: () => navigation.navigate('GoPayDetail') }
-      ]
-    );
+    navigation.navigate('PaymentStatus', {
+      paymentId: `TOP-${Math.floor(100000 + Math.random() * 900000)}`,
+      amount: amount,
+      method: selectedMethod === 'bank' ? `${selectedBank} VA` : 'QRIS',
+      status: 'success'
+    });
   };
 
   const getVANumber = () => {

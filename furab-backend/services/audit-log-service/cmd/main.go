@@ -12,6 +12,7 @@ import (
 	"furab-backend/services/audit-log-service/internal/service"
 	"furab-backend/shared/config"
 	sharedlogger "furab-backend/shared/logger"
+	"furab-backend/shared/utils"
 
 	"github.com/go-chi/chi/v5"
 	chimiddleware "github.com/go-chi/chi/v5/middleware"
@@ -43,6 +44,9 @@ func main() {
 
 	// Register routes
 	h := handler.NewAuditLogHandler(svc)
+	r.Get("/health", func(w http.ResponseWriter, r *http.Request) {
+		utils.SuccessResponse(w, http.StatusOK, map[string]string{"status": "healthy", "service": "audit-log-service"})
+	})
 	r.Mount("/audit-logs", h.Routes())
 
 	// Start server

@@ -9,6 +9,7 @@ import (
 	"furab-backend/services/emergency-service/internal/handler"
 	"furab-backend/shared/config"
 	sharedlogger "furab-backend/shared/logger"
+	"furab-backend/shared/utils"
 
 	"github.com/go-chi/chi/v5"
 	chimiddleware "github.com/go-chi/chi/v5/middleware"
@@ -28,6 +29,9 @@ func main() {
 
 	// Register routes
 	h := handler.NewEmergencyHandler()
+	r.Get("/health", func(w http.ResponseWriter, r *http.Request) {
+		utils.SuccessResponse(w, http.StatusOK, map[string]string{"status": "healthy", "service": "emergency-service"})
+	})
 	h.RegisterRoutes(r)
 
 	// Start server

@@ -28,6 +28,7 @@ type OrderRepository interface {
 	GetByDriverID(ctx context.Context, driverID string, limit, offset int) ([]*model.RideOrder, error)
 	CountByUserID(ctx context.Context, userID string) (int, error)
 	Delete(ctx context.Context, id string) error
+	GetSummary(ctx context.Context) (*model.RideSummary, error)
 }
 
 // postgresOrderRepository implements OrderRepository using PostgreSQL.
@@ -327,4 +328,29 @@ func nullString(s string) sql.NullString {
 		return sql.NullString{Valid: false}
 	}
 	return sql.NullString{String: s, Valid: true}
+}
+
+// GetSummary calculates aggregated statistics for ride orders.
+func (r *postgresOrderRepository) GetSummary(ctx context.Context) (*model.RideSummary, error) {
+	query := `
+		SELECT 
+			COUNT(*),
+			COALESCE(SUM(CASE WHEN status = 'COMPLETED' THEN 1 ELSE 0 END), 0),
+			COALESCE(SUM(CASE WHEN status = 'CANCELLED' THEN 1 ELSE 0 END), 0),
+			COALESCE(SUM(CASE WHEN status = 'PENDING' THEN 1 ELSE 0 END), 0),
+			COALESCE(SUM(CASE WHEN status IN ('ASSIGNED', 'PICKING_UP', 'ON_THE_WAY') THEN 1 ELSE 0 END), 0)
+		FROM ride_orders
+	`
+	summary := &model.RideSummary{}
+	err := r.db.QueryRowContext(ctx, query).Scan(
+		&summary.TotalOrders,
+		&summary.Completed,
+		&summary.Cancelled,
+		&summary.Pending,
+		&summary.Assigned,
+	)
+	if err != nil {
+		return nil, fmt.Errorf("failed to get ride summary: %w", err)
+	}
+	return summary, nil
 }

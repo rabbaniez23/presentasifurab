@@ -225,3 +225,12 @@ type RideDriverCancelledEvent struct {
 	DropoffLocation Location `json:"dropoff_location"`
 	EstimatedFare   float64  `json:"estimated_fare"`
 }
+
+// RideSummary represents the aggregated statistics of ride orders.
+type RideSummary struct {
+	TotalOrders int64 `json:"total_orders"`
+	Completed   int64 `json:"completed"`
+	Cancelled   int64 `json:"cancelled"`
+	Pending     int64 `json:"pending"`
+	Assigned    int64 `json:"assigned"`
+}

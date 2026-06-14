@@ -16,9 +16,12 @@ CREATE TABLE IF NOT EXISTS ride_orders (
     dropoff_lng        DOUBLE PRECISION NOT NULL,
     dropoff_address    TEXT NOT NULL,
     status             VARCHAR(20) NOT NULL DEFAULT 'PENDING',
+    payment_status     VARCHAR(20) NOT NULL DEFAULT 'NONE',
     fare               DOUBLE PRECISION NOT NULL DEFAULT 0,
     distance           DOUBLE PRECISION NOT NULL DEFAULT 0,
     estimated_duration INTEGER NOT NULL DEFAULT 0,
+    cancelled_by       VARCHAR(20),
+    cancel_reason      TEXT,
     created_at         TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW(),
     updated_at         TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW()
 );
@@ -29,15 +32,26 @@ CREATE INDEX IF NOT EXISTS idx_ride_orders_driver_id ON ride_orders(driver_id);
 CREATE INDEX IF NOT EXISTS idx_ride_orders_status ON ride_orders(status);
 CREATE INDEX IF NOT EXISTS idx_ride_orders_created_at ON ride_orders(created_at DESC);
 
--- Add a status check constraint
+-- Add status check constraints
+ALTER TABLE ride_orders 
+DROP CONSTRAINT IF EXISTS chk_ride_status;
+
 ALTER TABLE ride_orders 
 ADD CONSTRAINT chk_ride_status 
-CHECK (status IN ('PENDING', 'ASSIGNED', 'STARTED', 'COMPLETED', 'CANCELLED'));
+CHECK (status IN ('PENDING', 'ASSIGNED', 'PICKING_UP', 'ON_THE_WAY', 'COMPLETED', 'CANCELLED'));
+
+ALTER TABLE ride_orders 
+DROP CONSTRAINT IF EXISTS chk_ride_payment_status;
+
+ALTER TABLE ride_orders 
+ADD CONSTRAINT chk_ride_payment_status 
+CHECK (payment_status IN ('NONE', 'AUTHORIZED', 'CAPTURED', 'FAILED', 'REFUNDED'));
 
 -- Comment on table
 COMMENT ON TABLE ride_orders IS 'Stores all ride order data for the Furab ride-hailing service';
 COMMENT ON COLUMN ride_orders.id IS 'UUID primary key';
-COMMENT ON COLUMN ride_orders.status IS 'Order lifecycle: PENDING → ASSIGNED → STARTED → COMPLETED | CANCELLED';
+COMMENT ON COLUMN ride_orders.status IS 'Order lifecycle: PENDING → ASSIGNED → PICKING_UP → ON_THE_WAY → COMPLETED | CANCELLED';
+COMMENT ON COLUMN ride_orders.payment_status IS 'Payment lifecycle: NONE → AUTHORIZED → CAPTURED | FAILED | REFUNDED';
 COMMENT ON COLUMN ride_orders.fare IS 'Calculated fare in IDR (Rupiah)';
 COMMENT ON COLUMN ride_orders.distance IS 'Distance in kilometers';
 COMMENT ON COLUMN ride_orders.estimated_duration IS 'Estimated ride duration in minutes';

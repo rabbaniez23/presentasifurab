@@ -13,10 +13,12 @@ import (
 	"furab-backend/services/settlement-service/internal/service"
 	"furab-backend/shared/config"
 	sharedlogger "furab-backend/shared/logger"
+	"furab-backend/shared/utils"
 
 	"github.com/go-chi/chi/v5"
 	chimiddleware "github.com/go-chi/chi/v5/middleware"
 	_ "github.com/jackc/pgx/v5/stdlib"
+	"go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
 )
 
 type noopWalletClient struct{}
@@ -38,6 +40,15 @@ func (noopMerchantClient) GetMerchantWalletIDByOrderID(ctx context.Context, orde
 func main() {
 	cfg := config.Load("settlement-service")
 	logger := sharedlogger.New(cfg.ServiceName, cfg.Environment)
+
+	// Initialize OpenTelemetry
+	shutdown, err := utils.InitTracer(cfg.ServiceName)
+	if err != nil {
+		logger.Error("failed to initialize tracer", "error", err)
+	} else if shutdown != nil {
+		defer shutdown(context.Background())
+		logger.Info("opentelemetry tracer initialized")
+	}
 
 	logger.Info("starting settlement-service", "port", cfg.ServerPort)
 
@@ -66,11 +77,14 @@ func main() {
 	repo := repository.NewPostgresSettlementRepository(db)
 	svc := service.NewSettlementService(repo, noopWalletClient{}, noopDriverClient{}, noopMerchantClient{})
 	h := handler.NewSettlementHandler(svc)
+	r.Get("/health", func(w http.ResponseWriter, r *http.Request) {
+		utils.SuccessResponse(w, http.StatusOK, map[string]string{"status": "healthy", "service": "settlement-service"})
+	})
 	h.RegisterRoutes(r)
 
 	// Start server
 	logger.Info("server listening", "address", cfg.ServerAddr())
-	if err := http.ListenAndServe(cfg.ServerAddr(), r); err != nil {
+	if err := http.ListenAndServe(cfg.ServerAddr(), otelhttp.NewHandler(r, cfg.ServiceName)); err != nil {
 		log.Fatalf("server error: %v", err)
 	}
 }

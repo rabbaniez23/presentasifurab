@@ -14,6 +14,7 @@ import (
 	"furab-backend/services/pricing-service/internal/service"
 	"furab-backend/shared/config"
 	sharedlogger "furab-backend/shared/logger"
+	"furab-backend/shared/utils"
 
 	"github.com/go-chi/chi/v5"
 	chimiddleware "github.com/go-chi/chi/v5/middleware"
@@ -55,6 +56,9 @@ func main() {
 
 	// Register routes
 	h := handler.NewPriceHandler(priceService)
+	r.Get("/health", func(w http.ResponseWriter, r *http.Request) {
+		utils.SuccessResponse(w, http.StatusOK, map[string]string{"status": "healthy", "service": "pricing-service"})
+	})
 	h.RegisterRoutes(r)
 
 	// Start server

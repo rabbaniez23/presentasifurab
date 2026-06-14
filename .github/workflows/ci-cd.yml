@@ -1,0 +1,271 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  test:
+    name: Run Go Tests & Linting
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.21'
+          cache-dependency-path: furab-backend/**/go.sum
+
+      - name: Run Vet
+        working-directory: ./furab-backend
+        run: |
+          for dir in $(find . -name go.mod -exec dirname {} \;); do
+            echo "Vetting $dir..."
+            (cd "$dir" && go vet ./...)
+          done
+
+      - name: Run Tests
+        working-directory: ./furab-backend
+        run: |
+          for dir in $(find . -name go.mod -exec dirname {} \;); do
+            echo "Testing $dir..."
+            (cd "$dir" && go test -v ./...)
+          done
+
+  build:
+    name: Build & Push Docker Images
+    needs: test
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: api-gateway
+            context: ./furab-backend
+            dockerfile: ./furab-backend/gateway/api-gateway/Dockerfile
+          - name: audit-log-service
+            context: ./furab-backend
+            dockerfile: ./furab-backend/services/audit-log-service/Dockerfile
+          - name: auth-service
+            context: ./furab-backend
+            dockerfile: ./furab-backend/services/auth-service/Dockerfile
+          - name: cart-service
+            context: ./furab-backend
+            dockerfile: ./furab-backend/services/cart-service/Dockerfile
+          - name: chat-service
+            context: ./furab-backend
+            dockerfile: ./furab-backend/services/chat-service/Dockerfile
+          - name: driver-service
+            context: ./furab-backend
+            dockerfile: ./furab-backend/services/driver-service/Dockerfile
+          - name: email-service
+            context: ./furab-backend
+            dockerfile: ./furab-backend/services/email-service/Dockerfile
+          - name: emergency-service
+            context: ./furab-backend
+            dockerfile: ./furab-backend/services/emergency-service/Dockerfile
+          - name: food-order-service
+            context: ./furab-backend
+            dockerfile: ./furab-backend/services/food-order-service/Dockerfile
+          - name: location-service
+            context: ./furab-backend
+            dockerfile: ./furab-backend/services/location-service/Dockerfile
+          - name: matching-service
+            context: ./furab-backend
+            dockerfile: ./furab-backend/services/matching-service/Dockerfile
+          - name: menu-service
+            context: ./furab-backend
+            dockerfile: ./furab-backend/services/menu-service/Dockerfile
+          - name: merchant-service
+            context: ./furab-backend
+            dockerfile: ./furab-backend/services/merchant-service/Dockerfile
+          - name: notification-service
+            context: ./furab-backend
+            dockerfile: ./furab-backend/services/notification-service/Dockerfile
+          - name: otp-service
+            context: ./furab-backend
+            dockerfile: ./furab-backend/services/otp-service/Dockerfile
+          - name: payment-service
+            context: ./furab-backend
+            dockerfile: ./furab-backend/services/payment-service/Dockerfile
+          - name: pricing-service
+            context: ./furab-backend
+            dockerfile: ./furab-backend/services/pricing-service/Dockerfile
+          - name: promo-service
+            context: ./furab-backend
+            dockerfile: ./furab-backend/services/promo-service/Dockerfile
+          - name: rating-service
+            context: ./furab-backend
+            dockerfile: ./furab-backend/services/rating-service/Dockerfile
+          - name: review-service
+            context: ./furab-backend
+            dockerfile: ./furab-backend/services/review-service/Dockerfile
+          - name: ride-order-service
+            context: ./furab-backend
+            dockerfile: ./furab-backend/services/ride-order-service/Dockerfile
+          - name: settlement-service
+            context: ./furab-backend
+            dockerfile: ./furab-backend/services/settlement-service/Dockerfile
+          - name: user-service
+            context: ./furab-backend
+            dockerfile: ./furab-backend/services/user-service/Dockerfile
+          - name: wallet-service
+            context: ./furab-backend
+            dockerfile: ./furab-backend/services/wallet-service/Dockerfile
+          - name: furab-dashboard
+            context: ./furab-dashboard
+            dockerfile: ./furab-dashboard/Dockerfile
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Convert Repo Name to Lowercase
+        id: repo_name
+        run: echo "image_name=$(echo '${{ github.repository }}' | tr '[:upper:]' '[:lower:]')" >> $GITHUB_OUTPUT
+
+      - name: Build and Push
+        uses: docker/build-push-action@v5
+        with:
+          context: ${{ matrix.context }}
+          file: ${{ matrix.dockerfile }}
+          push: true
+          tags: ghcr.io/${{ steps.repo_name.outputs.image_name }}/${{ matrix.name }}:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  deploy-account1:
+    name: Deploy to Azure Account 1
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Login to Azure
+        uses: azure/login@v2
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS_ACCOUNT1 }}
+
+      - name: Update Container Apps
+        run: |
+          repo_owner_lower=$(echo '${{ github.repository }}' | tr '[:upper:]' '[:lower:]')
+          az containerapp update --name api-gateway --resource-group ${{ secrets.RESOURCE_GROUP_ACCOUNT1 }} --image ghcr.io/${repo_owner_lower}/api-gateway:latest
+          az containerapp update --name auth-service --resource-group ${{ secrets.RESOURCE_GROUP_ACCOUNT1 }} --image ghcr.io/${repo_owner_lower}/auth-service:latest
+          az containerapp update --name user-service --resource-group ${{ secrets.RESOURCE_GROUP_ACCOUNT1 }} --image ghcr.io/${repo_owner_lower}/user-service:latest
+          az containerapp update --name otp-service --resource-group ${{ secrets.RESOURCE_GROUP_ACCOUNT1 }} --image ghcr.io/${repo_owner_lower}/otp-service:latest
+
+  deploy-account2:
+    name: Deploy to Azure Account 2
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Login to Azure
+        uses: azure/login@v2
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS_ACCOUNT2 }}
+
+      - name: Update Container Apps
+        run: |
+          repo_owner_lower=$(echo '${{ github.repository }}' | tr '[:upper:]' '[:lower:]')
+          az containerapp update --name driver-service --resource-group ${{ secrets.RESOURCE_GROUP_ACCOUNT2 }} --image ghcr.io/${repo_owner_lower}/driver-service:latest
+          az containerapp update --name location-service --resource-group ${{ secrets.RESOURCE_GROUP_ACCOUNT2 }} --image ghcr.io/${repo_owner_lower}/location-service:latest
+          az containerapp update --name ride-order-service --resource-group ${{ secrets.RESOURCE_GROUP_ACCOUNT2 }} --image ghcr.io/${repo_owner_lower}/ride-order-service:latest
+          az containerapp update --name matching-service --resource-group ${{ secrets.RESOURCE_GROUP_ACCOUNT2 }} --image ghcr.io/${repo_owner_lower}/matching-service:latest
+          az containerapp update --name pricing-service --resource-group ${{ secrets.RESOURCE_GROUP_ACCOUNT2 }} --image ghcr.io/${repo_owner_lower}/pricing-service:latest
+          az containerapp update --name emergency-service --resource-group ${{ secrets.RESOURCE_GROUP_ACCOUNT2 }} --image ghcr.io/${repo_owner_lower}/emergency-service:latest
+
+  deploy-account3:
+    name: Deploy to Azure Account 3
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Login to Azure
+        uses: azure/login@v2
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS_ACCOUNT3 }}
+
+      - name: Update Container Apps
+        run: |
+          repo_owner_lower=$(echo '${{ github.repository }}' | tr '[:upper:]' '[:lower:]')
+          az containerapp update --name merchant-service --resource-group ${{ secrets.RESOURCE_GROUP_ACCOUNT3 }} --image ghcr.io/${repo_owner_lower}/merchant-service:latest
+          az containerapp update --name menu-service --resource-group ${{ secrets.RESOURCE_GROUP_ACCOUNT3 }} --image ghcr.io/${repo_owner_lower}/menu-service:latest
+          az containerapp update --name cart-service --resource-group ${{ secrets.RESOURCE_GROUP_ACCOUNT3 }} --image ghcr.io/${repo_owner_lower}/cart-service:latest
+          az containerapp update --name food-order-service --resource-group ${{ secrets.RESOURCE_GROUP_ACCOUNT3 }} --image ghcr.io/${repo_owner_lower}/food-order-service:latest
+          az containerapp update --name promo-service --resource-group ${{ secrets.RESOURCE_GROUP_ACCOUNT3 }} --image ghcr.io/${repo_owner_lower}/promo-service:latest
+
+  deploy-account4:
+    name: Deploy to Azure Account 4
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Login to Azure
+        uses: azure/login@v2
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS_ACCOUNT4 }}
+
+      - name: Update Container Apps
+        run: |
+          repo_owner_lower=$(echo '${{ github.repository }}' | tr '[:upper:]' '[:lower:]')
+          az containerapp update --name payment-service --resource-group ${{ secrets.RESOURCE_GROUP_ACCOUNT4 }} --image ghcr.io/${repo_owner_lower}/payment-service:latest
+          az containerapp update --name wallet-service --resource-group ${{ secrets.RESOURCE_GROUP_ACCOUNT4 }} --image ghcr.io/${repo_owner_lower}/wallet-service:latest
+          az containerapp update --name settlement-service --resource-group ${{ secrets.RESOURCE_GROUP_ACCOUNT4 }} --image ghcr.io/${repo_owner_lower}/settlement-service:latest
+
+  deploy-account5:
+    name: Deploy to Azure Account 5
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Login to Azure
+        uses: azure/login@v2
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS_ACCOUNT5 }}
+
+      - name: Update Container Apps
+        run: |
+          repo_owner_lower=$(echo '${{ github.repository }}' | tr '[:upper:]' '[:lower:]')
+          az containerapp update --name notification-service --resource-group ${{ secrets.RESOURCE_GROUP_ACCOUNT5 }} --image ghcr.io/${repo_owner_lower}/notification-service:latest
+          az containerapp update --name email-service --resource-group ${{ secrets.RESOURCE_GROUP_ACCOUNT5 }} --image ghcr.io/${repo_owner_lower}/email-service:latest
+          az containerapp update --name chat-service --resource-group ${{ secrets.RESOURCE_GROUP_ACCOUNT5 }} --image ghcr.io/${repo_owner_lower}/chat-service:latest
+          az containerapp update --name rating-service --resource-group ${{ secrets.RESOURCE_GROUP_ACCOUNT5 }} --image ghcr.io/${repo_owner_lower}/rating-service:latest
+          az containerapp update --name review-service --resource-group ${{ secrets.RESOURCE_GROUP_ACCOUNT5 }} --image ghcr.io/${repo_owner_lower}/review-service:latest
+          az containerapp update --name audit-log-service --resource-group ${{ secrets.RESOURCE_GROUP_ACCOUNT5 }} --image ghcr.io/${repo_owner_lower}/audit-log-service:latest
+          az containerapp update --name furab-dashboard --resource-group ${{ secrets.RESOURCE_GROUP_ACCOUNT5 }} --image ghcr.io/${repo_owner_lower}/furab-dashboard:latest
+
+  health-check:
+    name: Post-Deployment Health Check
+    needs:
+      - deploy-account1
+      - deploy-account2
+      - deploy-account3
+      - deploy-account4
+      - deploy-account5
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Run API Verification
+        run: |
+          curl -f "${{ secrets.GATEWAY_URL }}/health/all"
+          curl -f "${{ secrets.GATEWAY_URL }}/version"

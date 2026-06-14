@@ -13,10 +13,12 @@ import (
 	"furab-backend/services/payment-service/internal/service"
 	"furab-backend/shared/config"
 	sharedlogger "furab-backend/shared/logger"
+	"furab-backend/shared/utils"
 
 	"github.com/go-chi/chi/v5"
 	chimiddleware "github.com/go-chi/chi/v5/middleware"
 	_ "github.com/jackc/pgx/v5/stdlib"
+	"go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
 )
 
 type noopPricingClient struct{}
@@ -59,6 +61,15 @@ func main() {
 	cfg := config.Load("payment-service")
 	logger := sharedlogger.New(cfg.ServiceName, cfg.Environment)
 
+	// Initialize OpenTelemetry
+	shutdown, err := utils.InitTracer(cfg.ServiceName)
+	if err != nil {
+		logger.Error("failed to initialize tracer", "error", err)
+	} else if shutdown != nil {
+		defer shutdown(context.Background())
+		logger.Info("opentelemetry tracer initialized")
+	}
+
 	logger.Info("starting payment-service", "port", cfg.ServerPort)
 
 	db, err := sql.Open("pgx", cfg.DatabaseURL())
@@ -85,10 +96,13 @@ func main() {
 	r.Use(chimiddleware.Recoverer)
 	r.Use(chimiddleware.Timeout(30 * time.Second))
 
+	r.Get("/health", func(w http.ResponseWriter, r *http.Request) {
+		utils.SuccessResponse(w, http.StatusOK, map[string]string{"status": "healthy", "service": "payment-service"})
+	})
 	paymentHandler.RegisterRoutes(r)
 
 	logger.Info("server listening", "address", cfg.ServerAddr())
-	if err := http.ListenAndServe(cfg.ServerAddr(), r); err != nil {
+	if err := http.ListenAndServe(cfg.ServerAddr(), otelhttp.NewHandler(r, cfg.ServiceName)); err != nil {
 		log.Fatalf("server error: %v", err)
 	}
 }

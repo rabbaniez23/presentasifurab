@@ -56,3 +56,11 @@ type InitiatePaymentRequest struct {
 	Amount         float64 `json:"amount"`
 	IdempotencyKey string  `json:"idempotency_key"`
 }
+
+// PaymentSummary represents the aggregated statistics of payments.
+type PaymentSummary struct {
+	TotalPayments int64   `json:"total_payments"`
+	Captured      int64   `json:"captured"`
+	Cancelled     int64   `json:"cancelled"`
+	TotalRevenue  float64 `json:"total_revenue"`
+}

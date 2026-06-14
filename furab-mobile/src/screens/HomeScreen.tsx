@@ -4,7 +4,7 @@ import { furapColors, furapTypography, furapGlass } from '../theme/theme';
 import { useNavigation } from '@react-navigation/native';
 import { 
   Wallet, Car, Pizza, History, LogOut, ChevronRight, Plus, Send, 
-  Home, FileText, MessageSquare, User, Settings, Search, Bell, HelpCircle 
+  Home, FileText, MessageSquare, User, Settings, Search, Bell, HelpCircle, Gift
 } from 'lucide-react-native';
 import { useAuthStore } from '../store/authStore';
 
@@ -98,7 +98,7 @@ export default function HomeScreen() {
               </View>
             </View>
 
-            {/* Features Row (3 Features: Gojek, GoPay, GoFood) */}
+            {/* Features Row (4 Features: Gojek, GoPay, GoFood, Promo) */}
             <Text style={styles.sectionTitle}>Main Services</Text>
             <View style={styles.featuresRow}>
               {/* Gojek (GoRide) */}
@@ -135,6 +135,18 @@ export default function HomeScreen() {
                   <Pizza color={furapColors.primary} size={26} />
                 </View>
                 <Text style={styles.featureLabel}>GoFood</Text>
+              </TouchableOpacity>
+
+              {/* Promo */}
+              <TouchableOpacity 
+                style={styles.featureItem} 
+                onPress={() => navigation.navigate('PromoList')}
+                activeOpacity={0.8}
+              >
+                <View style={styles.featureIconContainer}>
+                  <Gift color={furapColors.primary} size={26} />
+                </View>
+                <Text style={styles.featureLabel}>Promo</Text>
               </TouchableOpacity>
             </View>
 
@@ -686,7 +698,7 @@ const styles = StyleSheet.create({
   },
   featureItem: {
     alignItems: 'center',
-    width: (width - 60) / 3,
+    width: (width - 70) / 4,
   },
   featureIconContainer: {
     backgroundColor: 'rgba(255, 255, 255, 0.75)',

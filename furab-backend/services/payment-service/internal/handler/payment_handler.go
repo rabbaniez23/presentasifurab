@@ -26,6 +26,7 @@ func NewPaymentHandler(svc service.PaymentService) *PaymentHandler {
 func (h *PaymentHandler) RegisterRoutes(r chi.Router) {
 	r.Route("/api/v1/payments", func(r chi.Router) {
 		r.Get("/health", h.HealthCheck)
+		r.Get("/summary", h.GetPaymentSummary)
 		r.Post("/", h.InitiatePayment)
 		r.Get("/{paymentID}", h.GetPayment)
 		r.Put("/{paymentID}/capture", h.CapturePayment)
@@ -158,4 +159,15 @@ func (h *PaymentHandler) RefundPayment(w http.ResponseWriter, r *http.Request) {
 	}
 
 	utils.SuccessMessageResponse(w, http.StatusOK, "payment refunded successfully", payment)
+}
+
+// GetPaymentSummary handles GET /api/v1/payments/summary.
+// Retrieves aggregated statistics of payments.
+func (h *PaymentHandler) GetPaymentSummary(w http.ResponseWriter, r *http.Request) {
+	summary, err := h.service.GetPaymentSummary(r.Context())
+	if err != nil {
+		utils.ErrorResponse(w, http.StatusInternalServerError, "failed to get payment summary: "+err.Error())
+		return
+	}
+	utils.SuccessResponse(w, http.StatusOK, summary)
 }

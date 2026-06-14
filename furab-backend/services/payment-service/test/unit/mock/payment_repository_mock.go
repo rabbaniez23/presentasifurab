@@ -112,3 +112,19 @@ func (mr *MockPaymentRepositoryMockRecorder) UpdatePaymentStatus(ctx, paymentID,
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UpdatePaymentStatus", reflect.TypeOf((*MockPaymentRepository)(nil).UpdatePaymentStatus), ctx, paymentID, status)
 }
+
+// GetPaymentSummary mocks base method.
+func (m *MockPaymentRepository) GetPaymentSummary(ctx context.Context) (*model.PaymentSummary, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetPaymentSummary", ctx)
+	ret0, _ := ret[0].(*model.PaymentSummary)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetPaymentSummary indicates an expected call of GetPaymentSummary.
+func (mr *MockPaymentRepositoryMockRecorder) GetPaymentSummary(ctx any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetPaymentSummary", reflect.TypeOf((*MockPaymentRepository)(nil).GetPaymentSummary), ctx)
+}
+

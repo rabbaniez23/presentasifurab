@@ -17,6 +17,7 @@ import (
 	"furab-backend/services/promo-service/internal/service"
 	"furab-backend/shared/config"
 	sharedlogger "furab-backend/shared/logger"
+	"furab-backend/shared/utils"
 
 	"github.com/go-chi/chi/v5"
 	chimiddleware "github.com/go-chi/chi/v5/middleware"
@@ -74,6 +75,9 @@ func main() {
 
 	// Register routes
 	h := handler.NewPromoHandler(promoService)
+	r.Get("/health", func(w http.ResponseWriter, r *http.Request) {
+		utils.SuccessResponse(w, http.StatusOK, map[string]string{"status": "healthy", "service": "promo-service"})
+	})
 	h.RegisterRoutes(r)
 
 	// Create HTTP server

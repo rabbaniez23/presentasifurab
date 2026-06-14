@@ -34,10 +34,10 @@ const (
 // Flow: PENDING → CONFIRMED → PREPARING → READY → PICKED_UP → DELIVERING → COMPLETED
 var ValidFoodTransitions = map[FoodOrderStatus][]FoodOrderStatus{
 	FoodStatusPending:    {FoodStatusConfirmed, FoodStatusCancelled},
-	FoodStatusConfirmed:  {FoodStatusPreparing, FoodStatusCancelled},
-	FoodStatusPreparing:  {FoodStatusReady, FoodStatusCancelled},
-	FoodStatusReady:      {FoodStatusPickedUp},
-	FoodStatusPickedUp:   {FoodStatusDelivering},
+	FoodStatusConfirmed:  {FoodStatusPreparing, FoodStatusCancelled, FoodStatusCompleted},
+	FoodStatusPreparing:  {FoodStatusReady, FoodStatusCancelled, FoodStatusCompleted},
+	FoodStatusReady:      {FoodStatusPickedUp, FoodStatusCompleted},
+	FoodStatusPickedUp:   {FoodStatusDelivering, FoodStatusCompleted},
 	FoodStatusDelivering: {FoodStatusCompleted},
 	FoodStatusCompleted:  {},
 	FoodStatusCancelled:  {},

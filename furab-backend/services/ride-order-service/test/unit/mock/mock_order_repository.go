@@ -162,3 +162,19 @@ func (mr *MockOrderRepositoryMockRecorder) Delete(ctx, id interface{}) *gomock.C
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCall(mr.mock, "Delete", ctx, id)
 }
+
+// GetSummary mocks the GetSummary method.
+func (m *MockOrderRepository) GetSummary(ctx context.Context) (*model.RideSummary, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetSummary", ctx)
+	ret0, _ := ret[0].(*model.RideSummary)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetSummary indicates an expected call of GetSummary.
+func (mr *MockOrderRepositoryMockRecorder) GetSummary(ctx interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCall(mr.mock, "GetSummary", ctx)
+}
+

@@ -1,0 +1,882 @@
+{
+  "info": {
+    "_postman_id": "a9a83424-6997-4c37-889b-88bf92b95fae",
+    "name": "Furab Demo Collection",
+    "description": "Automated demo flow for Furab microservices via API Gateway",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. GET /health/all",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{GATEWAY_URL}}/health/all",
+          "host": [
+            "{{GATEWAY_URL}}"
+          ],
+          "path": [
+            "health",
+            "all"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "2. GET /version",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{GATEWAY_URL}}/version",
+          "host": [
+            "{{GATEWAY_URL}}"
+          ],
+          "path": [
+            "version"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "3. POST /api/v1/drivers/",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 201\", function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "var jsonData = pm.response.json();",
+              "pm.collectionVariables.set(\"driverID\", jsonData.data.driver_id);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"driver_id\": \"drv-postman-001\",\n  \"name\": \"Joko Postman\",\n  \"phone\": \"+628123456789\",\n  \"vehicle_type\": \"MOTORCYCLE\"\n}"
+        },
+        "url": {
+          "raw": "{{GATEWAY_URL}}/api/v1/drivers",
+          "host": [
+            "{{GATEWAY_URL}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "drivers"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "4. PUT /api/v1/drivers/{{driverID}}/location",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"latitude\": -6.2088,\n  \"longitude\": 106.8456\n}"
+        },
+        "url": {
+          "raw": "{{GATEWAY_URL}}/api/v1/drivers/{{driverID}}/location",
+          "host": [
+            "{{GATEWAY_URL}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "drivers",
+            "{{driverID}}",
+            "location"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "5. POST /api/v1/rides/",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 201\", function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "var jsonData = pm.response.json();",
+              "pm.collectionVariables.set(\"orderID\", jsonData.data.order.id);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"user_id\": \"usr-001\",\n  \"pickup_location\": {\n    \"latitude\": -6.2088,\n    \"longitude\": 106.8456,\n    \"address\": \"Sudirman Station\"\n  },\n  \"dropoff_location\": {\n    \"latitude\": -6.2200,\n    \"longitude\": 106.8200,\n    \"address\": \"Pacific Place\"\n  }\n}"
+        },
+        "url": {
+          "raw": "{{GATEWAY_URL}}/api/v1/rides",
+          "host": [
+            "{{GATEWAY_URL}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "rides"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "6. PUT /api/v1/rides/{{orderID}}/assign",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"driver_id\": \"{{driverID}}\"\n}"
+        },
+        "url": {
+          "raw": "{{GATEWAY_URL}}/api/v1/rides/{{orderID}}/assign",
+          "host": [
+            "{{GATEWAY_URL}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "rides",
+            "{{orderID}}",
+            "assign"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "7. PUT /api/v1/rides/{{orderID}}/picking-up",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        },
+        "url": {
+          "raw": "{{GATEWAY_URL}}/api/v1/rides/{{orderID}}/picking-up",
+          "host": [
+            "{{GATEWAY_URL}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "rides",
+            "{{orderID}}",
+            "picking-up"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "8. PUT /api/v1/rides/{{orderID}}/on-the-way",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        },
+        "url": {
+          "raw": "{{GATEWAY_URL}}/api/v1/rides/{{orderID}}/on-the-way",
+          "host": [
+            "{{GATEWAY_URL}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "rides",
+            "{{orderID}}",
+            "on-the-way"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "9. PUT /api/v1/rides/{{orderID}}/complete",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        },
+        "url": {
+          "raw": "{{GATEWAY_URL}}/api/v1/rides/{{orderID}}/complete",
+          "host": [
+            "{{GATEWAY_URL}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "rides",
+            "{{orderID}}",
+            "complete"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "10. POST /api/v1/payments/",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 201\", function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "var jsonData = pm.response.json();",
+              "pm.collectionVariables.set(\"paymentID\", jsonData.data.payment_id);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"order_id\": \"{{orderID}}\",\n  \"user_id\": \"usr-001\",\n  \"payment_method\": \"pm-001\",\n  \"payment_detail\": \"ride checkout\",\n  \"amount\": 25000.0,\n  \"idempotency_key\": \"idemp-ride-{{$timestamp}}\"\n}"
+        },
+        "url": {
+          "raw": "{{GATEWAY_URL}}/api/v1/payments",
+          "host": [
+            "{{GATEWAY_URL}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "payments"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "11. PUT /api/v1/payments/{{paymentID}}/capture",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        },
+        "url": {
+          "raw": "{{GATEWAY_URL}}/api/v1/payments/{{paymentID}}/capture",
+          "host": [
+            "{{GATEWAY_URL}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "payments",
+            "{{paymentID}}",
+            "capture"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "12. POST /api/v1/settlements/process",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"payment_id\": \"{{paymentID}}\",\n  \"order_id\": \"{{orderID}}\",\n  \"total_amount\": 25000.0\n}"
+        },
+        "url": {
+          "raw": "{{GATEWAY_URL}}/api/v1/settlements/process",
+          "host": [
+            "{{GATEWAY_URL}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "settlements",
+            "process"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "13. POST /api/v1/wallets/credit",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"user_id\": \"usr-001\",\n  \"amount\": 50000.0,\n  \"reference\": \"topup-{{$timestamp}}\"\n}"
+        },
+        "url": {
+          "raw": "{{GATEWAY_URL}}/api/v1/wallets/credit",
+          "host": [
+            "{{GATEWAY_URL}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "wallets",
+            "credit"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "14. POST /api/v1/merchants/",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 201\", function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "var jsonData = pm.response.json();",
+              "pm.collectionVariables.set(\"merchantID\", jsonData.data.id);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"id\": \"mer-postman-001\",\n  \"name\": \"Sate Padang Postman\",\n  \"address\": \"Jl. Karet Pedurenan No. 10\",\n  \"description\": \"Sate padang lezat bumbu kental\",\n  \"rating\": 4.8,\n  \"is_open\": true\n}"
+        },
+        "url": {
+          "raw": "{{GATEWAY_URL}}/api/v1/merchants",
+          "host": [
+            "{{GATEWAY_URL}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "merchants"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "15. POST /api/v1/menus/",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 201\", function () {",
+              "    pm.response.to.have.status(201);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"id\": \"mnu-postman-001\",\n  \"merchant_id\": \"{{merchantID}}\",\n  \"name\": \"Sate Lidah Kuah Kental\",\n  \"description\": \"10 tusuk sate lidah dengan ketupat\",\n  \"price\": 32000.0,\n  \"category\": \"Makanan\",\n  \"image_url\": \"https://example.com/sate.jpg\",\n  \"is_available\": true\n}"
+        },
+        "url": {
+          "raw": "{{GATEWAY_URL}}/api/v1/menus",
+          "host": [
+            "{{GATEWAY_URL}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "menus"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "16. GET /api/v1/menus/?merchant_id={{merchantID}}",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{GATEWAY_URL}}/api/v1/menus/?merchant_id={{merchantID}}",
+          "host": [
+            "{{GATEWAY_URL}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "menus",
+            ""
+          ],
+          "query": [
+            {
+              "key": "merchant_id",
+              "value": "{{merchantID}}"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "17. POST /api/v1/foodorders/",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 201\", function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "var jsonData = pm.response.json();",
+              "pm.collectionVariables.set(\"foodOrderID\", jsonData.data.id);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"user_id\": \"usr-001\",\n  \"merchant_id\": \"{{merchantID}}\",\n  \"items\": [\n    {\n      \"menu_item_id\": \"mnu-postman-001\",\n      \"name\": \"Sate Lidah Kuah Kental\",\n      \"price\": 32000.0,\n      \"quantity\": 1\n    }\n  ],\n  \"delivery_address\": {\n    \"latitude\": -6.2088,\n    \"longitude\": 106.8456,\n    \"address\": \"Sudirman Station\"\n  },\n  \"merchant_address\": {\n    \"latitude\": -6.2100,\n    \"longitude\": 106.8400,\n    \"address\": \"Merchant Location\"\n  }\n}"
+        },
+        "url": {
+          "raw": "{{GATEWAY_URL}}/api/v1/foodorders",
+          "host": [
+            "{{GATEWAY_URL}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "foodorders"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "18. PUT /api/v1/foodorders/{{foodOrderID}}/confirm",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        },
+        "url": {
+          "raw": "{{GATEWAY_URL}}/api/v1/foodorders/{{foodOrderID}}/confirm",
+          "host": [
+            "{{GATEWAY_URL}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "foodorders",
+            "{{foodOrderID}}",
+            "confirm"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "19. PUT /api/v1/foodorders/{{foodOrderID}}/complete",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        },
+        "url": {
+          "raw": "{{GATEWAY_URL}}/api/v1/foodorders/{{foodOrderID}}/complete",
+          "host": [
+            "{{GATEWAY_URL}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "foodorders",
+            "{{foodOrderID}}",
+            "complete"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "20. GET /api/v1/rides/summary",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{GATEWAY_URL}}/api/v1/rides/summary",
+          "host": [
+            "{{GATEWAY_URL}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "rides",
+            "summary"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "21. GET /api/v1/payments/summary",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{GATEWAY_URL}}/api/v1/payments/summary",
+          "host": [
+            "{{GATEWAY_URL}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "payments",
+            "summary"
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "GATEWAY_URL",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "driverID",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "orderID",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "paymentID",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "merchantID",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "foodOrderID",
+      "value": "",
+      "type": "string"
+    }
+  ]
+}

@@ -23,12 +23,23 @@ import (
 	"github.com/go-chi/chi/v5"
 	chimiddleware "github.com/go-chi/chi/v5/middleware"
 	_ "github.com/jackc/pgx/v5/stdlib"
+	"furab-backend/shared/utils"
+	"go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
 )
 
 func main() {
 	// Load configuration
 	cfg := config.Load("ride-order-service")
 	logger := sharedlogger.New(cfg.ServiceName, cfg.Environment)
+
+	// Initialize OpenTelemetry
+	shutdown, err := utils.InitTracer(cfg.ServiceName)
+	if err != nil {
+		logger.Error("failed to initialize tracer", "error", err)
+	} else if shutdown != nil {
+		defer shutdown(context.Background())
+		logger.Info("opentelemetry tracer initialized")
+	}
 
 	logger.Info("starting ride-order-service",
 		"port", cfg.ServerPort,
@@ -81,7 +92,7 @@ func main() {
 	// Create HTTP server
 	srv := &http.Server{
 		Addr:         cfg.ServerAddr(),
-		Handler:      r,
+		Handler:      otelhttp.NewHandler(r, cfg.ServiceName),
 		ReadTimeout:  15 * time.Second,
 		WriteTimeout: 15 * time.Second,
 		IdleTimeout:  60 * time.Second,
