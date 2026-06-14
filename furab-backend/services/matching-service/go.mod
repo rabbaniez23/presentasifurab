@@ -1,6 +1,6 @@
 module furab-backend/services/matching-service
 
-go 1.25.0
+go 1.22.0
 
 require (
 	furab-backend/shared v0.0.0
