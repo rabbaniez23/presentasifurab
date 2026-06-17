@@ -9,18 +9,16 @@
 set -euo pipefail
 
 # --- Configuration Variables ---
-SUB_AC1=${SUB_AC1:-""}
-SUB_AC2=${SUB_AC2:-""}
-SUB_AC3=${SUB_AC3:-""}
-SUB_AC4=${SUB_AC4:-""}
-SUB_AC5=${SUB_AC5:-""}
+SUB_AC1=${SUB_AC1:-"b25ccaba-81cd-48c1-b2d8-9f50feec4967"}
+SUB_AC2=${SUB_AC2:-"8b084d14-6979-4de6-afe5-5ad9cc1e2196"}
+SUB_AC3=${SUB_AC3:-"23e27323-cec6-4bb7-8fcb-e5d032583b7d"}
+SUB_AC4=${SUB_AC4:-"015f5d87-0c80-403b-8c4f-e299fc459ba0"}
 
 RG_PREFIX="rg-furab"
 RG_AC1="${RG_PREFIX}-ac1"
 RG_AC2="${RG_PREFIX}-ac2"
 RG_AC3="${RG_PREFIX}-ac3"
 RG_AC4="${RG_PREFIX}-ac4"
-RG_AC5="${RG_PREFIX}-ac5"
 
 # Arrays of services to process
 # Format: "service-name:env-var-name"
@@ -52,9 +50,6 @@ SERVICES_AC4=(
     "payment-service:PAYMENT_SERVICE_URL"
     "wallet-service:WALLET_SERVICE_URL"
     "settlement-service:SETTLEMENT_SERVICE_URL"
-)
-
-SERVICES_AC5=(
     "notification-service:NOTIFICATION_SERVICE_URL"
     "email-service:EMAIL_SERVICE_URL"
     "chat-service:CHAT_SERVICE_URL"
@@ -106,9 +101,6 @@ fetch_fqdn "$SUB_AC3" "$RG_AC3" "${SERVICES_AC3[@]}"
 
 echo ">>> Fetching URLs from Account 4..."
 fetch_fqdn "$SUB_AC4" "$RG_AC4" "${SERVICES_AC4[@]}"
-
-echo ">>> Fetching URLs from Account 5..."
-fetch_fqdn "$SUB_AC5" "$RG_AC5" "${SERVICES_AC5[@]}"
 
 # Update API Gateway
 if [ ${#ENV_VARS_LIST[@]} -eq 0 ]; then

@@ -66,6 +66,7 @@ services:
   kafka:
     image: confluentinc/cp-kafka:7.5.0
     container_name: furab-kafka
+    user: root
     depends_on:
       - zookeeper
     ports:
@@ -74,19 +75,22 @@ services:
       KAFKA_BROKER_ID: 1
       KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
       KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:29092,PLAINTEXT_HOST://localhost:9092
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:29092,PLAINTEXT_HOST://0.0.0.0:9092
       KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
       KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
       KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
     healthcheck:
-      test: ["CMD", "kafka-topics", "--bootstrap-server", "localhost:9092", "--list"]
-      interval: 30s
-      timeout: 10s
-      retries: 5
+      test: ["CMD-SHELL", "nc -z localhost 9092 || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 90s
 
   rabbitmq:
     image: rabbitmq:3.12-management-alpine
     container_name: furab-rabbitmq
+    hostname: rabbitmq
     ports:
       - "5672:5672"
       - "15672:15672"
@@ -94,10 +98,11 @@ services:
       RABBITMQ_DEFAULT_USER: guest
       RABBITMQ_DEFAULT_PASS: guest
     healthcheck:
-      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
-      interval: 30s
-      timeout: 10s
-      retries: 5
+      test: ["CMD-SHELL", "nc -z localhost 5672 || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
 
   jaeger:
     image: jaegertracing/all-in-one:1.55
@@ -105,6 +110,13 @@ services:
     ports:
       - "16686:16686"
       - "4318:4318"
+
+  adminer:
+    image: adminer:latest
+    container_name: furab-adminer
+    ports:
+      - "8079:8080"
+    restart: unless-stopped
 
   # ============================================
   # Microservices
@@ -116,7 +128,7 @@ services:
       dockerfile: services/auth-service/Dockerfile
     container_name: furab-auth-service
     ports:
-      - "8081:8080"
+      - "8105:8080"
     environment:
       SERVER_PORT: 8080
       DB_HOST: postgres
@@ -210,7 +222,7 @@ services:
       DB_NAME: ride_order_service
       KAFKA_BROKERS: kafka:29092
       ENVIRONMENT: development
-      OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4318
+      OTEL_EXPORTER_OTLP_ENDPOINT: jaeger:4318
     depends_on:
       postgres:
         condition: service_healthy
@@ -290,7 +302,7 @@ services:
       DB_PASSWORD: furab_secret
       DB_NAME: payment_service
       ENVIRONMENT: development
-      OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4318
+      OTEL_EXPORTER_OTLP_ENDPOINT: jaeger:4318
     depends_on:
       postgres:
         condition: service_healthy
@@ -311,7 +323,7 @@ services:
       DB_PASSWORD: furab_secret
       DB_NAME: wallet_service
       ENVIRONMENT: development
-      OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4318
+      OTEL_EXPORTER_OTLP_ENDPOINT: jaeger:4318
     depends_on:
       postgres:
         condition: service_healthy
@@ -332,7 +344,7 @@ services:
       DB_PASSWORD: furab_secret
       DB_NAME: settlement_service
       ENVIRONMENT: development
-      OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4318
+      OTEL_EXPORTER_OTLP_ENDPOINT: jaeger:4318
     depends_on:
       postgres:
         condition: service_healthy
@@ -580,7 +592,7 @@ services:
       REVIEW_SERVICE_URL: http://review-service:8080
       AUDIT_LOG_SERVICE_URL: http://audit-log-service:8080
       ENVIRONMENT: development
-      OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4318
+      OTEL_EXPORTER_OTLP_ENDPOINT: jaeger:4318
     depends_on:
       - auth-service
       - otp-service

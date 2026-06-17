@@ -17,11 +17,10 @@ IMAGE_TAG=${IMAGE_TAG:-"latest"}
 IMAGE_BASE="ghcr.io/${REPO_OWNER_LOWER}/presentasifurab"
 
 # Subscription IDs (Provide these or let active CLI session handle it)
-SUB_AC1=${SUB_AC1:-""}
-SUB_AC2=${SUB_AC2:-""}
-SUB_AC3=${SUB_AC3:-""}
-SUB_AC4=${SUB_AC4:-""}
-SUB_AC5=${SUB_AC5:-""}
+SUB_AC1=${SUB_AC1:-"b25ccaba-81cd-48c1-b2d8-9f50feec4967"}
+SUB_AC2=${SUB_AC2:-"8b084d14-6979-4de6-afe5-5ad9cc1e2196"}
+SUB_AC3=${SUB_AC3:-"23e27323-cec6-4bb7-8fcb-e5d032583b7d"}
+SUB_AC4=${SUB_AC4:-"015f5d87-0c80-403b-8c4f-e299fc459ba0"}
 
 # Resource Groups & Environment Names
 RG_PREFIX="rg-furab"
@@ -31,13 +30,11 @@ RG_AC1="${RG_PREFIX}-ac1"
 RG_AC2="${RG_PREFIX}-ac2"
 RG_AC3="${RG_PREFIX}-ac3"
 RG_AC4="${RG_PREFIX}-ac4"
-RG_AC5="${RG_PREFIX}-ac5"
 
 ENV_AC1="${ENV_PREFIX}-ac1"
 ENV_AC2="${ENV_PREFIX}-ac2"
 ENV_AC3="${ENV_PREFIX}-ac3"
 ENV_AC4="${ENV_PREFIX}-ac4"
-ENV_AC5="${ENV_PREFIX}-ac5"
 
 DB_SERVER_NAME="furab-db-server"
 DB_ADMIN_USER="furab"
@@ -254,13 +251,23 @@ done
 
 
 # ==============================================================================
-# ACCOUNT 4: payment, wallet, settlement
+# ACCOUNT 4: payment, wallet, settlement, notification, email, chat, rating, review, audit-log, dashboard
 # ==============================================================================
 echo ">>> DEPLOYING ACCOUNT 4..."
 switch_sub "$SUB_AC4"
 init_env "$RG_AC4" "$ENV_AC4"
 
-SERVICES_AC4=("payment-service:8095:payment_service" "wallet-service:8096:wallet_service" "settlement-service:8097:settlement_service")
+SERVICES_AC4=(
+    "payment-service:8095:payment_service"
+    "wallet-service:8096:wallet_service"
+    "settlement-service:8097:settlement_service"
+    "notification-service:8098:notification_service"
+    "email-service:8099:email_service"
+    "chat-service:8100:chat_service"
+    "rating-service:8101:rating_service"
+    "review-service:8102:review_service"
+    "audit-log-service:8103:audit_log_service"
+)
 
 for s in "${SERVICES_AC4[@]}"; do
     IFS=":" read -r sname sport sdbname <<< "$s"
@@ -278,32 +285,6 @@ for s in "${SERVICES_AC4[@]}"; do
     setup_registry "$sname" "$RG_AC4"
 done
 
-
-# ==============================================================================
-# ACCOUNT 5: notification, email, chat, rating, review, audit-log, dashboard
-# ==============================================================================
-echo ">>> DEPLOYING ACCOUNT 5..."
-switch_sub "$SUB_AC5"
-init_env "$RG_AC5" "$ENV_AC5"
-
-SERVICES_AC5=("notification-service:8098:notification_service" "email-service:8099:email_service" "chat-service:8100:chat_service" "rating-service:8101:rating_service" "review-service:8102:review_service" "audit-log-service:8103:audit_log_service")
-
-for s in "${SERVICES_AC5[@]}"; do
-    IFS=":" read -r sname sport sdbname <<< "$s"
-    echo "Deploying ${sname} on Account 5..."
-    az containerapp create \
-        --name "$sname" \
-        --resource-group "$RG_AC5" \
-        --environment "$ENV_AC5" \
-        --image "${IMAGE_BASE}/${sname}:${IMAGE_TAG}" \
-        --cpu 0.25 --memory 0.5Gi \
-        --ingress external --target-port "$sport" \
-        --env-vars DB_HOST="$DB_HOST" DB_PORT=5432 DB_USER="$DB_ADMIN_USER" DB_PASSWORD="$DB_ADMIN_PASS" DB_NAME="$sdbname" DB_SSLMODE=require REDIS_HOST="$REDIS_HOST" REDIS_PORT="$REDIS_PORT" KAFKA_BROKERS="$KAFKA_BROKERS" \
-        --min-replicas 0 --max-replicas 1 \
-        --output table
-    setup_registry "$sname" "$RG_AC5"
-done
-
 # Deploy Next.js Dashboard
 GATEWAY_FQDN=$(az containerapp show --name api-gateway --resource-group "$RG_AC1" --query "properties.configuration.ingress.fqdn" -o tsv)
 GATEWAY_URL="https://${GATEWAY_FQDN}"
@@ -311,15 +292,15 @@ GATEWAY_URL="https://${GATEWAY_FQDN}"
 echo "Deploying furab-dashboard..."
 az containerapp create \
     --name furab-dashboard \
-    --resource-group "$RG_AC5" \
-    --environment "$ENV_AC5" \
+    --resource-group "$RG_AC4" \
+    --environment "$ENV_AC4" \
     --image "${IMAGE_BASE}/furab-dashboard:${IMAGE_TAG}" \
     --cpu 0.25 --memory 0.5Gi \
     --ingress external --target-port 3000 \
     --env-vars GATEWAY_URL="$GATEWAY_URL" \
     --min-replicas 1 --max-replicas 1 \
     --output table
-setup_registry furab-dashboard "$RG_AC5"
+setup_registry furab-dashboard "$RG_AC4"
 
 echo "========================================================================="
 echo "Deployment Complete! Please run azure-update-urls.sh next."
