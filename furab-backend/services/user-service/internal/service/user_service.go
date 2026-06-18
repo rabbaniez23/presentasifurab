@@ -31,6 +31,9 @@ type UserService interface {
 
 	// DeactivateUser deactivates a user account.
 	DeactivateUser(ctx context.Context, userID string) (*model.MessageResponse, error)
+
+	// GetActiveUsersCount returns the count of active users.
+	GetActiveUsersCount(ctx context.Context) (int, error)
 }
 
 // userServiceImpl is the concrete implementation of UserService.
@@ -175,4 +178,9 @@ func (s *userServiceImpl) DeactivateUser(ctx context.Context, userID string) (*m
 	return &model.MessageResponse{
 		Message: "user deactivated successfully",
 	}, nil
+}
+
+// GetActiveUsersCount returns the count of active users from repository.
+func (s *userServiceImpl) GetActiveUsersCount(ctx context.Context) (int, error) {
+	return s.repo.CountActive(ctx)
 }

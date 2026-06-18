@@ -80,7 +80,8 @@ func NewRouter() *chi.Mux {
 		var wg sync.WaitGroup
 
 		client := &http.Client{
-			Timeout: 3 * time.Second,
+			Transport: otelhttp.NewTransport(http.DefaultTransport),
+			Timeout:   3 * time.Second,
 		}
 
 		for name, baseURL := range serviceRegistry {

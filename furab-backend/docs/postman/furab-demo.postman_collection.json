@@ -12,9 +12,10 @@
         "method": "GET",
         "header": [],
         "url": {
-          "raw": "{{GATEWAY_URL}}/health/all",
+          "raw": "{{GATEWAY_PROTOCOL}}://{{GATEWAY_HOST}}/health/all",
+          "protocol": "{{GATEWAY_PROTOCOL}}",
           "host": [
-            "{{GATEWAY_URL}}"
+            "{{GATEWAY_HOST}}"
           ],
           "path": [
             "health",
@@ -30,9 +31,10 @@
         "method": "GET",
         "header": [],
         "url": {
-          "raw": "{{GATEWAY_URL}}/version",
+          "raw": "{{GATEWAY_PROTOCOL}}://{{GATEWAY_HOST}}/version",
+          "protocol": "{{GATEWAY_PROTOCOL}}",
           "host": [
-            "{{GATEWAY_URL}}"
+            "{{GATEWAY_HOST}}"
           ],
           "path": [
             "version"
@@ -72,14 +74,16 @@
           "raw": "{\n  \"driver_id\": \"drv-postman-001\",\n  \"name\": \"Joko Postman\",\n  \"phone\": \"+628123456789\",\n  \"vehicle_type\": \"MOTORCYCLE\"\n}"
         },
         "url": {
-          "raw": "{{GATEWAY_URL}}/api/v1/drivers",
+          "raw": "{{GATEWAY_PROTOCOL}}://{{GATEWAY_HOST}}/api/v1/drivers/",
+          "protocol": "{{GATEWAY_PROTOCOL}}",
           "host": [
-            "{{GATEWAY_URL}}"
+            "{{GATEWAY_HOST}}"
           ],
           "path": [
             "api",
             "v1",
-            "drivers"
+            "drivers",
+            ""
           ]
         }
       },
@@ -114,9 +118,10 @@
           "raw": "{\n  \"latitude\": -6.2088,\n  \"longitude\": 106.8456\n}"
         },
         "url": {
-          "raw": "{{GATEWAY_URL}}/api/v1/drivers/{{driverID}}/location",
+          "raw": "{{GATEWAY_PROTOCOL}}://{{GATEWAY_HOST}}/api/v1/drivers/{{driverID}}/location",
+          "protocol": "{{GATEWAY_PROTOCOL}}",
           "host": [
-            "{{GATEWAY_URL}}"
+            "{{GATEWAY_HOST}}"
           ],
           "path": [
             "api",
@@ -160,14 +165,16 @@
           "raw": "{\n  \"user_id\": \"usr-001\",\n  \"pickup_location\": {\n    \"latitude\": -6.2088,\n    \"longitude\": 106.8456,\n    \"address\": \"Sudirman Station\"\n  },\n  \"dropoff_location\": {\n    \"latitude\": -6.2200,\n    \"longitude\": 106.8200,\n    \"address\": \"Pacific Place\"\n  }\n}"
         },
         "url": {
-          "raw": "{{GATEWAY_URL}}/api/v1/rides",
+          "raw": "{{GATEWAY_PROTOCOL}}://{{GATEWAY_HOST}}/api/v1/rides/",
+          "protocol": "{{GATEWAY_PROTOCOL}}",
           "host": [
-            "{{GATEWAY_URL}}"
+            "{{GATEWAY_HOST}}"
           ],
           "path": [
             "api",
             "v1",
-            "rides"
+            "rides",
+            ""
           ]
         }
       },
@@ -202,9 +209,10 @@
           "raw": "{\n  \"driver_id\": \"{{driverID}}\"\n}"
         },
         "url": {
-          "raw": "{{GATEWAY_URL}}/api/v1/rides/{{orderID}}/assign",
+          "raw": "{{GATEWAY_PROTOCOL}}://{{GATEWAY_HOST}}/api/v1/rides/{{orderID}}/assign",
+          "protocol": "{{GATEWAY_PROTOCOL}}",
           "host": [
-            "{{GATEWAY_URL}}"
+            "{{GATEWAY_HOST}}"
           ],
           "path": [
             "api",
@@ -246,9 +254,10 @@
           "raw": "{}"
         },
         "url": {
-          "raw": "{{GATEWAY_URL}}/api/v1/rides/{{orderID}}/picking-up",
+          "raw": "{{GATEWAY_PROTOCOL}}://{{GATEWAY_HOST}}/api/v1/rides/{{orderID}}/picking-up",
+          "protocol": "{{GATEWAY_PROTOCOL}}",
           "host": [
-            "{{GATEWAY_URL}}"
+            "{{GATEWAY_HOST}}"
           ],
           "path": [
             "api",
@@ -290,9 +299,10 @@
           "raw": "{}"
         },
         "url": {
-          "raw": "{{GATEWAY_URL}}/api/v1/rides/{{orderID}}/on-the-way",
+          "raw": "{{GATEWAY_PROTOCOL}}://{{GATEWAY_HOST}}/api/v1/rides/{{orderID}}/on-the-way",
+          "protocol": "{{GATEWAY_PROTOCOL}}",
           "host": [
-            "{{GATEWAY_URL}}"
+            "{{GATEWAY_HOST}}"
           ],
           "path": [
             "api",
@@ -334,9 +344,10 @@
           "raw": "{}"
         },
         "url": {
-          "raw": "{{GATEWAY_URL}}/api/v1/rides/{{orderID}}/complete",
+          "raw": "{{GATEWAY_PROTOCOL}}://{{GATEWAY_HOST}}/api/v1/rides/{{orderID}}/complete",
+          "protocol": "{{GATEWAY_PROTOCOL}}",
           "host": [
-            "{{GATEWAY_URL}}"
+            "{{GATEWAY_HOST}}"
           ],
           "path": [
             "api",
@@ -380,14 +391,16 @@
           "raw": "{\n  \"order_id\": \"{{orderID}}\",\n  \"user_id\": \"usr-001\",\n  \"payment_method\": \"pm-001\",\n  \"payment_detail\": \"ride checkout\",\n  \"amount\": 25000.0,\n  \"idempotency_key\": \"idemp-ride-{{$timestamp}}\"\n}"
         },
         "url": {
-          "raw": "{{GATEWAY_URL}}/api/v1/payments",
+          "raw": "{{GATEWAY_PROTOCOL}}://{{GATEWAY_HOST}}/api/v1/payments/",
+          "protocol": "{{GATEWAY_PROTOCOL}}",
           "host": [
-            "{{GATEWAY_URL}}"
+            "{{GATEWAY_HOST}}"
           ],
           "path": [
             "api",
             "v1",
-            "payments"
+            "payments",
+            ""
           ]
         }
       },
@@ -422,9 +435,10 @@
           "raw": "{}"
         },
         "url": {
-          "raw": "{{GATEWAY_URL}}/api/v1/payments/{{paymentID}}/capture",
+          "raw": "{{GATEWAY_PROTOCOL}}://{{GATEWAY_HOST}}/api/v1/payments/{{paymentID}}/capture",
+          "protocol": "{{GATEWAY_PROTOCOL}}",
           "host": [
-            "{{GATEWAY_URL}}"
+            "{{GATEWAY_HOST}}"
           ],
           "path": [
             "api",
@@ -466,9 +480,10 @@
           "raw": "{\n  \"payment_id\": \"{{paymentID}}\",\n  \"order_id\": \"{{orderID}}\",\n  \"total_amount\": 25000.0\n}"
         },
         "url": {
-          "raw": "{{GATEWAY_URL}}/api/v1/settlements/process",
+          "raw": "{{GATEWAY_PROTOCOL}}://{{GATEWAY_HOST}}/api/v1/settlements/process",
+          "protocol": "{{GATEWAY_PROTOCOL}}",
           "host": [
-            "{{GATEWAY_URL}}"
+            "{{GATEWAY_HOST}}"
           ],
           "path": [
             "api",
@@ -509,9 +524,10 @@
           "raw": "{\n  \"user_id\": \"usr-001\",\n  \"amount\": 50000.0,\n  \"reference\": \"topup-{{$timestamp}}\"\n}"
         },
         "url": {
-          "raw": "{{GATEWAY_URL}}/api/v1/wallets/credit",
+          "raw": "{{GATEWAY_PROTOCOL}}://{{GATEWAY_HOST}}/api/v1/wallets/credit",
+          "protocol": "{{GATEWAY_PROTOCOL}}",
           "host": [
-            "{{GATEWAY_URL}}"
+            "{{GATEWAY_HOST}}"
           ],
           "path": [
             "api",
@@ -554,14 +570,16 @@
           "raw": "{\n  \"id\": \"mer-postman-001\",\n  \"name\": \"Sate Padang Postman\",\n  \"address\": \"Jl. Karet Pedurenan No. 10\",\n  \"description\": \"Sate padang lezat bumbu kental\",\n  \"rating\": 4.8,\n  \"is_open\": true\n}"
         },
         "url": {
-          "raw": "{{GATEWAY_URL}}/api/v1/merchants",
+          "raw": "{{GATEWAY_PROTOCOL}}://{{GATEWAY_HOST}}/api/v1/merchants/",
+          "protocol": "{{GATEWAY_PROTOCOL}}",
           "host": [
-            "{{GATEWAY_URL}}"
+            "{{GATEWAY_HOST}}"
           ],
           "path": [
             "api",
             "v1",
-            "merchants"
+            "merchants",
+            ""
           ]
         }
       },
@@ -596,14 +614,16 @@
           "raw": "{\n  \"id\": \"mnu-postman-001\",\n  \"merchant_id\": \"{{merchantID}}\",\n  \"name\": \"Sate Lidah Kuah Kental\",\n  \"description\": \"10 tusuk sate lidah dengan ketupat\",\n  \"price\": 32000.0,\n  \"category\": \"Makanan\",\n  \"image_url\": \"https://example.com/sate.jpg\",\n  \"is_available\": true\n}"
         },
         "url": {
-          "raw": "{{GATEWAY_URL}}/api/v1/menus",
+          "raw": "{{GATEWAY_PROTOCOL}}://{{GATEWAY_HOST}}/api/v1/menus/",
+          "protocol": "{{GATEWAY_PROTOCOL}}",
           "host": [
-            "{{GATEWAY_URL}}"
+            "{{GATEWAY_HOST}}"
           ],
           "path": [
             "api",
             "v1",
-            "menus"
+            "menus",
+            ""
           ]
         }
       },
@@ -628,9 +648,10 @@
         "method": "GET",
         "header": [],
         "url": {
-          "raw": "{{GATEWAY_URL}}/api/v1/menus/?merchant_id={{merchantID}}",
+          "raw": "{{GATEWAY_PROTOCOL}}://{{GATEWAY_HOST}}/api/v1/menus/?merchant_id={{merchantID}}",
+          "protocol": "{{GATEWAY_PROTOCOL}}",
           "host": [
-            "{{GATEWAY_URL}}"
+            "{{GATEWAY_HOST}}"
           ],
           "path": [
             "api",
@@ -679,14 +700,16 @@
           "raw": "{\n  \"user_id\": \"usr-001\",\n  \"merchant_id\": \"{{merchantID}}\",\n  \"items\": [\n    {\n      \"menu_item_id\": \"mnu-postman-001\",\n      \"name\": \"Sate Lidah Kuah Kental\",\n      \"price\": 32000.0,\n      \"quantity\": 1\n    }\n  ],\n  \"delivery_address\": {\n    \"latitude\": -6.2088,\n    \"longitude\": 106.8456,\n    \"address\": \"Sudirman Station\"\n  },\n  \"merchant_address\": {\n    \"latitude\": -6.2100,\n    \"longitude\": 106.8400,\n    \"address\": \"Merchant Location\"\n  }\n}"
         },
         "url": {
-          "raw": "{{GATEWAY_URL}}/api/v1/foodorders",
+          "raw": "{{GATEWAY_PROTOCOL}}://{{GATEWAY_HOST}}/api/v1/foodorders/",
+          "protocol": "{{GATEWAY_PROTOCOL}}",
           "host": [
-            "{{GATEWAY_URL}}"
+            "{{GATEWAY_HOST}}"
           ],
           "path": [
             "api",
             "v1",
-            "foodorders"
+            "foodorders",
+            ""
           ]
         }
       },
@@ -721,9 +744,10 @@
           "raw": "{}"
         },
         "url": {
-          "raw": "{{GATEWAY_URL}}/api/v1/foodorders/{{foodOrderID}}/confirm",
+          "raw": "{{GATEWAY_PROTOCOL}}://{{GATEWAY_HOST}}/api/v1/foodorders/{{foodOrderID}}/confirm",
+          "protocol": "{{GATEWAY_PROTOCOL}}",
           "host": [
-            "{{GATEWAY_URL}}"
+            "{{GATEWAY_HOST}}"
           ],
           "path": [
             "api",
@@ -765,9 +789,10 @@
           "raw": "{}"
         },
         "url": {
-          "raw": "{{GATEWAY_URL}}/api/v1/foodorders/{{foodOrderID}}/complete",
+          "raw": "{{GATEWAY_PROTOCOL}}://{{GATEWAY_HOST}}/api/v1/foodorders/{{foodOrderID}}/complete",
+          "protocol": "{{GATEWAY_PROTOCOL}}",
           "host": [
-            "{{GATEWAY_URL}}"
+            "{{GATEWAY_HOST}}"
           ],
           "path": [
             "api",
@@ -799,9 +824,10 @@
         "method": "GET",
         "header": [],
         "url": {
-          "raw": "{{GATEWAY_URL}}/api/v1/rides/summary",
+          "raw": "{{GATEWAY_PROTOCOL}}://{{GATEWAY_HOST}}/api/v1/rides/summary",
+          "protocol": "{{GATEWAY_PROTOCOL}}",
           "host": [
-            "{{GATEWAY_URL}}"
+            "{{GATEWAY_HOST}}"
           ],
           "path": [
             "api",
@@ -832,9 +858,10 @@
         "method": "GET",
         "header": [],
         "url": {
-          "raw": "{{GATEWAY_URL}}/api/v1/payments/summary",
+          "raw": "{{GATEWAY_PROTOCOL}}://{{GATEWAY_HOST}}/api/v1/payments/summary",
+          "protocol": "{{GATEWAY_PROTOCOL}}",
           "host": [
-            "{{GATEWAY_URL}}"
+            "{{GATEWAY_HOST}}"
           ],
           "path": [
             "api",
@@ -848,6 +875,16 @@
     }
   ],
   "variable": [
+    {
+      "key": "GATEWAY_PROTOCOL",
+      "value": "http",
+      "type": "string"
+    },
+    {
+      "key": "GATEWAY_HOST",
+      "value": "localhost:8080",
+      "type": "string"
+    },
     {
       "key": "GATEWAY_URL",
       "value": "http://localhost:8080",

@@ -2,6 +2,8 @@ import React from 'react';
 import { TrendingUp, Users, DollarSign, ShoppingBag } from 'lucide-react';
 import Charts from './charts';
 
+
+
 const GATEWAY_URL = process.env.GATEWAY_URL || 'http://localhost:8080';
 
 interface RideSummary {
@@ -17,6 +19,25 @@ interface PaymentSummary {
   captured: number;
   cancelled: number;
   total_revenue: number;
+}
+
+interface UserSummary {
+  active_users: number;
+}
+
+interface FoodOrder {
+  id: string;
+  user_id: string;
+  status: string;
+  total_price: number;
+}
+
+interface FoodOrderResponse {
+  success: boolean;
+  data: FoodOrder[];
+  pagination?: {
+    total: number;
+  };
 }
 
 async function getRideSummary(): Promise<RideSummary | null> {
@@ -45,6 +66,31 @@ async function getPaymentSummary(): Promise<PaymentSummary | null> {
   }
 }
 
+async function getFoodOrders(): Promise<FoodOrderResponse | null> {
+  try {
+    const res = await fetch(`${GATEWAY_URL}/api/v1/foodorders/user/usr-001`, {
+      cache: 'no-store',
+    });
+    if (!res.ok) return null;
+    return await res.json();
+  } catch (e) {
+    return null;
+  }
+}
+
+async function getActiveUsersCount(): Promise<number> {
+  try {
+    const res = await fetch(`${GATEWAY_URL}/api/v1/users/active-count`, {
+      cache: 'no-store',
+    });
+    if (!res.ok) return 1;
+    const body = await res.json();
+    return body.data?.active_users ?? 1;
+  } catch (e) {
+    return 1;
+  }
+}
+
 function formatRupiah(val: number | undefined | null): string {
   if (val === undefined || val === null) return '--';
   return new Intl.NumberFormat('id-ID', {
@@ -61,13 +107,28 @@ function formatNumber(val: number | undefined | null): string {
 }
 
 export default async function Dashboard() {
-  const [rideSummary, paymentSummary] = await Promise.all([
+  const [rideSummary, paymentSummary, foodOrdersRes, activeUsersCount] = await Promise.all([
     getRideSummary(),
     getPaymentSummary(),
+    getFoodOrders(),
+    getActiveUsersCount(),
   ]);
 
-  const totalRevenueStr = paymentSummary ? formatRupiah(paymentSummary.total_revenue) : '--';
-  const rideOrdersStr = rideSummary ? formatNumber(rideSummary.total_orders) : '--';
+  // Calculate live values
+  const totalRevenue = paymentSummary?.total_revenue || 0;
+  const rideOrdersCount = rideSummary?.total_orders || 0;
+  const completedRides = rideSummary?.completed || 0;
+
+  const foodOrdersCount = foodOrdersRes?.pagination?.total || (foodOrdersRes?.data?.length) || 0;
+  const completedFoodOrders = foodOrdersRes?.data?.filter(o => o.status === 'COMPLETED') || [];
+  const foodRevenue = completedFoodOrders.reduce((sum, o) => sum + (o.total_price || 0), 0);
+
+  // Remaining revenue from captured payments goes to rides
+  const rideRevenue = Math.max(0, totalRevenue - foodRevenue);
+
+  const totalRevenueStr = formatRupiah(totalRevenue);
+  const rideOrdersStr = formatNumber(rideOrdersCount);
+  const foodOrdersStr = formatNumber(foodOrdersCount);
 
   return (
     <div className="space-y-8">
@@ -89,33 +150,38 @@ export default async function Dashboard() {
           value={totalRevenueStr} 
           icon={<DollarSign size={24} />} 
           color="bg-[var(--color-accent)]" 
-          trend="+12%" 
+          trend="Live" 
         />
         <KPICard 
           title="Active Users" 
-          value="15,234" 
+          value={formatNumber(activeUsersCount)} 
           icon={<Users size={24} />} 
           color="bg-[var(--color-primary)]" 
-          trend="+5.4%" 
+          trend="Live" 
         />
         <KPICard 
           title="GoRide Orders" 
           value={rideOrdersStr} 
           icon={<TrendingUp size={24} />} 
           color="bg-[var(--color-secondary)]" 
-          trend="+14%" 
+          trend="Live" 
         />
         <KPICard 
           title="GoFood Orders" 
-          value="4,302" 
+          value={foodOrdersStr} 
           icon={<ShoppingBag size={24} />} 
           color="bg-[#E5E7EB]" 
-          trend="+2%" 
+          trend="Live" 
         />
       </div>
 
       {/* Charts Row */}
-      <Charts />
+      <Charts 
+        rideRevenue={rideRevenue} 
+        foodRevenue={foodRevenue} 
+        completedRides={completedRides} 
+        completedFood={completedFoodOrders.length} 
+      />
     </div>
   );
 }

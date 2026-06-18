@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   # ============================================
   # Infrastructure Services
@@ -42,6 +40,10 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+    deploy:
+      resources:
+        limits:
+          memory: 256M
 
   redis:
     image: redis:7-alpine
@@ -53,6 +55,10 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+    deploy:
+      resources:
+        limits:
+          memory: 100M
 
   zookeeper:
     image: confluentinc/cp-zookeeper:7.5.0
@@ -62,12 +68,23 @@ services:
       ZOOKEEPER_TICK_TIME: 2000
     ports:
       - "2181:2181"
+    healthcheck:
+      test: ["CMD", "bash", "-c", "echo stat | nc localhost 2181"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          memory: 256M
 
   kafka:
     image: confluentinc/cp-kafka:7.5.0
     container_name: furab-kafka
     depends_on:
-      - zookeeper
+      zookeeper:
+        condition: service_healthy
     ports:
       - "9092:9092"
     environment:
@@ -78,11 +95,16 @@ services:
       KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
       KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+      KAFKA_HEAP_OPTS: "-Xmx512M -Xms512M"
     healthcheck:
       test: ["CMD", "kafka-topics", "--bootstrap-server", "localhost:9092", "--list"]
       interval: 30s
       timeout: 10s
       retries: 5
+    deploy:
+      resources:
+        limits:
+          memory: 1G
 
   rabbitmq:
     image: rabbitmq:3.12-management-alpine
@@ -98,6 +120,10 @@ services:
       interval: 30s
       timeout: 10s
       retries: 5
+    deploy:
+      resources:
+        limits:
+          memory: 300M
 
   jaeger:
     image: jaegertracing/all-in-one:1.55
@@ -105,6 +131,10 @@ services:
     ports:
       - "16686:16686"
       - "4318:4318"
+    deploy:
+      resources:
+        limits:
+          memory: 200M
 
   # ============================================
   # Microservices
@@ -133,6 +163,10 @@ services:
       redis:
         condition: service_healthy
     restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 50M
 
   otp-service:
     build:
@@ -153,6 +187,10 @@ services:
       postgres:
         condition: service_healthy
     restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 50M
 
   user-service:
     build:
@@ -173,6 +211,10 @@ services:
       postgres:
         condition: service_healthy
     restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 50M
 
   driver-service:
     build:
@@ -193,6 +235,10 @@ services:
       postgres:
         condition: service_healthy
     restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 50M
 
   ride-order-service:
     build:
@@ -210,13 +256,17 @@ services:
       DB_NAME: ride_order_service
       KAFKA_BROKERS: kafka:29092
       ENVIRONMENT: development
-      OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4318
+      OTEL_EXPORTER_OTLP_ENDPOINT: jaeger:4318
     depends_on:
       postgres:
         condition: service_healthy
       kafka:
         condition: service_healthy
     restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 50M
 
   food-order-service:
     build:
@@ -240,6 +290,10 @@ services:
       kafka:
         condition: service_healthy
     restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 50M
 
   cart-service:
     build:
@@ -257,6 +311,10 @@ services:
       redis:
         condition: service_healthy
     restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 50M
 
   matching-service:
     build:
@@ -274,6 +332,10 @@ services:
       redis:
         condition: service_healthy
     restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 50M
 
   payment-service:
     build:
@@ -290,11 +352,15 @@ services:
       DB_PASSWORD: furab_secret
       DB_NAME: payment_service
       ENVIRONMENT: development
-      OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4318
+      OTEL_EXPORTER_OTLP_ENDPOINT: jaeger:4318
     depends_on:
       postgres:
         condition: service_healthy
     restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 50M
 
   wallet-service:
     build:
@@ -311,11 +377,15 @@ services:
       DB_PASSWORD: furab_secret
       DB_NAME: wallet_service
       ENVIRONMENT: development
-      OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4318
+      OTEL_EXPORTER_OTLP_ENDPOINT: jaeger:4318
     depends_on:
       postgres:
         condition: service_healthy
     restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 50M
 
   settlement-service:
     build:
@@ -332,11 +402,15 @@ services:
       DB_PASSWORD: furab_secret
       DB_NAME: settlement_service
       ENVIRONMENT: development
-      OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4318
+      OTEL_EXPORTER_OTLP_ENDPOINT: jaeger:4318
     depends_on:
       postgres:
         condition: service_healthy
     restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 50M
 
   pricing-service:
     build:
@@ -357,6 +431,10 @@ services:
       postgres:
         condition: service_healthy
     restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 50M
 
   promo-service:
     build:
@@ -377,6 +455,10 @@ services:
       postgres:
         condition: service_healthy
     restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 50M
 
   location-service:
     build:
@@ -394,6 +476,10 @@ services:
       redis:
         condition: service_healthy
     restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 50M
 
   chat-service:
     build:
@@ -406,6 +492,10 @@ services:
       SERVER_PORT: 8080
       ENVIRONMENT: development
     restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 50M
 
   notification-service:
     build:
@@ -418,6 +508,10 @@ services:
       SERVER_PORT: 8080
       ENVIRONMENT: development
     restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 50M
 
   email-service:
     build:
@@ -430,6 +524,10 @@ services:
       SERVER_PORT: 8080
       ENVIRONMENT: development
     restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 50M
 
   emergency-service:
     build:
@@ -442,6 +540,10 @@ services:
       SERVER_PORT: 8080
       ENVIRONMENT: development
     restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 50M
 
   merchant-service:
     build:
@@ -462,6 +564,10 @@ services:
       postgres:
         condition: service_healthy
     restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 50M
 
   menu-service:
     build:
@@ -482,6 +588,10 @@ services:
       postgres:
         condition: service_healthy
     restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 50M
 
   rating-service:
     build:
@@ -502,6 +612,10 @@ services:
       postgres:
         condition: service_healthy
     restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 50M
 
   review-service:
     build:
@@ -522,6 +636,10 @@ services:
       postgres:
         condition: service_healthy
     restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 50M
 
   audit-log-service:
     build:
@@ -542,6 +660,10 @@ services:
       postgres:
         condition: service_healthy
     restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 50M
 
   # ============================================
   # API Gateway
@@ -580,7 +702,7 @@ services:
       REVIEW_SERVICE_URL: http://review-service:8080
       AUDIT_LOG_SERVICE_URL: http://audit-log-service:8080
       ENVIRONMENT: development
-      OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4318
+      OTEL_EXPORTER_OTLP_ENDPOINT: jaeger:4318
     depends_on:
       - auth-service
       - otp-service
@@ -606,6 +728,10 @@ services:
       - review-service
       - audit-log-service
     restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 50M
 
 volumes:
   postgres_data:

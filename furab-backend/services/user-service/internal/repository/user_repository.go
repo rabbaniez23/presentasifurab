@@ -28,6 +28,9 @@ type UserRepository interface {
 
 	// Update updates an existing user.
 	Update(ctx context.Context, user *model.User) error
+
+	// CountActive retrieves the number of active users.
+	CountActive(ctx context.Context) (int, error)
 }
 
 // postgresUserRepository implements UserRepository using PostgreSQL.
@@ -113,4 +116,15 @@ func (r *postgresUserRepository) Update(ctx context.Context, user *model.User) e
 	}
 
 	return nil
+}
+
+// CountActive retrieves the number of active users from PostgreSQL.
+func (r *postgresUserRepository) CountActive(ctx context.Context) (int, error) {
+	query := `SELECT COUNT(*) FROM users WHERE status = $1`
+	var count int
+	err := r.db.QueryRowContext(ctx, query, model.UserStatusActive).Scan(&count)
+	if err != nil {
+		return 0, fmt.Errorf("failed to count active users: %w", err)
+	}
+	return count, nil
 }

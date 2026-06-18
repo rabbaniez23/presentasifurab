@@ -25,6 +25,7 @@ func NewUserHandler(svc service.UserService) *UserHandler {
 // RegisterRoutes registers all user routes on the given chi router.
 func (h *UserHandler) RegisterRoutes(r chi.Router) {
 	r.Route("/api/v1/users", func(r chi.Router) {
+		r.Get("/active-count", h.GetActiveUsersCount)    // GET   /api/v1/users/active-count
 		r.Post("/", h.CreateUser)                        // POST   /api/v1/users
 		r.Get("/{userID}", h.GetUser)                    // GET    /api/v1/users/{userID}
 		r.Put("/{userID}", h.UpdateUser)                 // PUT    /api/v1/users/{userID}
@@ -108,6 +109,19 @@ func (h *UserHandler) DeactivateUser(w http.ResponseWriter, r *http.Request) {
 	}
 
 	utils.SuccessMessageResponse(w, http.StatusOK, resp.Message, resp)
+}
+
+// GetActiveUsersCount handles GET /api/v1/users/active-count.
+// Retrieves the number of active users.
+func (h *UserHandler) GetActiveUsersCount(w http.ResponseWriter, r *http.Request) {
+	count, err := h.service.GetActiveUsersCount(r.Context())
+	if err != nil {
+		utils.ErrorResponse(w, http.StatusInternalServerError, "failed to get active users count: "+err.Error())
+		return
+	}
+	utils.SuccessResponse(w, http.StatusOK, map[string]interface{}{
+		"active_users": count,
+	})
 }
 
 // HealthCheck handles GET /health
